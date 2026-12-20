@@ -157,6 +157,17 @@ body.playing #controls{display:flex}
   box-shadow:0 8px 0 #7a0e2e,0 0 40px rgba(255,77,109,.5),inset 0 4px 0 rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:transform .08s cubic-bezier(.3,1.8,.5,1)}
 #fireBtn svg{width:46%;height:46%}
 #fireBtn.down{transform:translateY(5px) scale(1.1,.9);box-shadow:0 3px 0 #7a0e2e,0 0 60px rgba(255,210,63,.9);background:radial-gradient(circle at 35% 28%,#fff6c0,#ffd23f 45%,#ff9f1c)}
+#joyZone{position:fixed;left:0;bottom:0;width:58%;height:62%;z-index:13;display:none;touch-action:none}
+#joy{position:fixed;left:calc(env(safe-area-inset-left) + 18px);bottom:calc(env(safe-area-inset-bottom) + 18px);width:var(--js);height:var(--js);border-radius:50%;z-index:13;display:none;pointer-events:none;--js:clamp(150px,36vmin,210px);
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.06) 0 38%,rgba(255,255,255,.16) 39% 41%,rgba(255,255,255,.08) 42%);border:4px solid rgba(255,255,255,.35);
+  box-shadow:0 8px 0 rgba(0,0,0,.25),inset 0 0 30px rgba(124,245,255,.25),0 0 30px rgba(124,245,255,.2);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .2s}
+#joy::before{content:"";position:absolute;inset:10%;border-radius:50%;background:conic-gradient(from -22.5deg,transparent 0 10%,rgba(255,255,255,.25) 10% 15%,transparent 15% 35%,rgba(255,255,255,.25) 35% 40%,transparent 40% 60%,rgba(255,255,255,.25) 60% 65%,transparent 65% 85%,rgba(255,255,255,.25) 85% 90%,transparent 90%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
+#joyKnob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#fffbd0,#ffd23f 45%,#ff9f1c);border:4px solid rgba(255,255,255,.85);
+  box-shadow:0 7px 0 #c46a00,0 0 26px rgba(255,210,63,.55),inset 0 4px 0 rgba(255,255,255,.7);will-change:transform}
+#joy.on{opacity:1}#joy.idle{opacity:.75}
+body.touch.playing #joyZone,body.touch.playing #joy{display:block}
+body.touch #dpad{visibility:hidden}
 .key{font-size:12px;opacity:.8;margin-top:-4px;display:none}
 @media (pointer:fine){ .key{display:block} #controls{opacity:.7} }
 
@@ -257,6 +268,8 @@ body.playing #controls{display:flex}
 <div id="banner"><div class="b1"></div><div class="b2"></div></div>
 <div id="hint"></div>
 
+<div id="joyZone"></div>
+<div id="joy" class="idle"><div id="joyKnob"></div></div>
 <div id="controls">
   <div id="dpad">
     <button class="cbtn" data-k="up" aria-label="up"><svg viewBox="0 0 24 24"><path d="M12 5l8 11H4z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
@@ -280,7 +293,7 @@ const T = {
        done:"BÖLÜM TAMAM!", final:"GALAKSİYİ KURTARDIN!", doneSub:"Süper pilot!", finalSub:"Sen bir uzay kahramanısın!",
        nextEp:"SONRAKİ", lose:"Haydi bir daha!", again:"TEKRAR", paused:"MOLA", resume:"DEVAM",
        power:"ÜÇLÜ LAZER!", shield:"KALKAN!", space:"BOŞLUK",
-       hintTouch:"Oklarla uç, ⚡ ile ateş et!", hintKeys:"Ok tuşları ile uç, BOŞLUK ile ateş et!" },
+       hintTouch:"Sol tarafta parmağını kaydırıp uç, ⚡ ile ateş et!", hintKeys:"Ok tuşları ile uç, BOŞLUK ile ateş et!" },
   en:{ sub:"Space Ship Adventure", by:"Designed by Ayaz Kurt", play:"PLAY",
        pilotTitle:"Make Your Pilot", shipTitle:"Build Your Ship", next:"NEXT", toMap:"MAP",
        kind:"Pilot", color:"Color", face:"Face", hat:"Hat", shape:"Body", paint:"Paint", flame:"Engine", laser:"Laser", shot:"Shot",
@@ -288,7 +301,7 @@ const T = {
        done:"EPISODE CLEAR!", final:"YOU SAVED THE GALAXY!", doneSub:"Super pilot!", finalSub:"You are a space hero!",
        nextEp:"NEXT", lose:"Let's try again!", again:"AGAIN", paused:"PAUSED", resume:"GO ON",
        power:"TRIPLE LASER!", shield:"SHIELD!", space:"SPACE",
-       hintTouch:"Fly with the arrows, shoot with ⚡!", hintKeys:"Fly with arrow keys, shoot with SPACE!" }
+       hintTouch:"Slide your finger on the left to fly, shoot with ⚡!", hintKeys:"Fly with arrow keys, shoot with SPACE!" }
 };
 
 const PAL   = ['#ff4d6d','#ff9f1c','#ffd60a','#9ef01a','#2ec4b6','#4cc9f0','#3a86ff','#8338ec','#ff70c6','#e8ecf5'];
@@ -795,7 +808,7 @@ function startEpisode(i,atBoss){
   bullets=[]; ebul=[]; enemies=[]; parts=[]; pickups=[]; boss=null; kills=atBoss?EP.target:0;
   phase=atBoss?'warn':'intro'; phaseT=0; spawnT=1.5; fireT=0; shake=0;
   if(atBoss) bossWarning(); else { banner('intro',`${t('ep')} ${i+1}`,epName(i)); sfx.intro();
-    const h=$('hint'); h.textContent=matchMedia('(pointer:fine)').matches? t('hintKeys'):t('hintTouch'); h.classList.add('on'); setTimeout(()=>h.classList.remove('on'),4000); }
+    const h=$('hint'); h.textContent=document.body.classList.contains('touch')? t('hintTouch'):t('hintKeys'); h.classList.add('on'); setTimeout(()=>h.classList.remove('on'),4000); }
   musicStart(atBoss?'boss':'calm'); musicMode=atBoss?'boss':'calm';
 }
 function banner(kind,a,b){ const el=$('banner'); el.className='on '+kind; el.querySelector('.b1').textContent=a; el.querySelector('.b2').textContent=b||''; }
@@ -832,7 +845,8 @@ function update(dt){
   phaseT+=dt;
   inp.up=keyHeld.up||btnHeld.up; inp.down=keyHeld.down||btnHeld.down; inp.left=keyHeld.left||btnHeld.left; inp.right=keyHeld.right||btnHeld.right; inp.fire=keyHeld.fire||btnHeld.fire;
   if(!P.dead){
-    const ix=(inp.right?1:0)-(inp.left?1:0), iy=(inp.down?1:0)-(inp.up?1:0), l=Math.hypot(ix,iy)||1;
+    let ix=(inp.right?1:0)-(inp.left?1:0), iy=(inp.down?1:0)-(inp.up?1:0), l=Math.hypot(ix,iy)||1;
+    if(joy.active && (joy.x||joy.y)){ ix=joy.x; iy=joy.y; l=1; }
     const sp=clamp(H*.62,320,620), k=Math.min(1,dt*10);
     P.vx+=(ix/l*sp-P.vx)*k; P.vy+=(iy/l*sp-P.vy)*k;
     P.x+=P.vx*dt; P.y+=P.vy*dt;
@@ -1130,18 +1144,33 @@ addEventListener('keydown',e=>{ const k=KEYMAP[e.code];
   if(G.mode==='play' && (e.code==='Escape'||e.code==='KeyP')){ G.paused?resume():pause(); } });
 addEventListener('keyup',e=>{ const k=KEYMAP[e.code]; if(k) keyHeld[k]=false; });
 addEventListener('blur',()=>releaseAll());
-function releaseAll(){ for(const k in keyHeld) keyHeld[k]=false; for(const k in btnHeld) btnHeld[k]=0; for(const id in activePtr) delete activePtr[id]; }
+function releaseAll(){ joyEnd(); for(const k in keyHeld) keyHeld[k]=false; for(const k in btnHeld) btnHeld[k]=0; for(const id in activePtr) delete activePtr[id]; }
 document.querySelectorAll('#controls [data-k]').forEach(el=>{
   const k=el.dataset.k;
   el.addEventListener('pointerdown',e=>{ e.preventDefault(); audio(); try{ el.setPointerCapture(e.pointerId); }catch(_){} activePtr[e.pointerId]=k; btnHeld[k]=(btnHeld[k]||0)+1; });
   const up=e=>{ if(activePtr[e.pointerId]===k){ delete activePtr[e.pointerId]; btnHeld[k]=Math.max(0,(btnHeld[k]||0)-1); } };
   el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('lostpointercapture',up);
 });
+/* ---------- JOYSTICK (phones & tablets): touch anywhere on the left side, drag to fly ---------- */
+const joy={active:false,id:null,x:0,y:0,cx:0,cy:0};
+if(matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints||0)>0) document.body.classList.add('touch');
+function joyEnd(){ joy.active=false; joy.id=null; joy.x=joy.y=0; const jb=$('joy'); if(!jb) return; jb.style.left=jb.style.top=jb.style.bottom=''; jb.className='idle'; $('joyKnob').style.transform=''; }
+(()=>{ const zone=$('joyZone'), jb=$('joy'), knob=$('joyKnob');
+  function move(e){ const R=jb.offsetWidth/2, dx=e.clientX-joy.cx, dy=e.clientY-joy.cy, d=Math.hypot(dx,dy), max=R*.62, m=Math.min(d,max);
+    const ux=d?dx/d:0, uy=d?dy/d:0; knob.style.transform=`translate(${ux*m}px,${uy*m}px)`;
+    let f=m/max; f=f<.12?0:(f-.12)/.88; joy.x=ux*f; joy.y=uy*f; }
+  zone.addEventListener('pointerdown',e=>{ if(G.mode!=='play'||G.paused||joy.active) return; e.preventDefault(); audio(); try{ zone.setPointerCapture(e.pointerId); }catch(_){}
+    const R=jb.offsetWidth/2, x=clamp(e.clientX,R+6,innerWidth-R-6), y=clamp(e.clientY,R+6,innerHeight-R-6);
+    joy.active=true; joy.id=e.pointerId; joy.cx=x; joy.cy=y; jb.style.left=(x-R)+'px'; jb.style.top=(y-R)+'px'; jb.style.bottom='auto'; jb.className='on'; move(e); });
+  zone.addEventListener('pointermove',e=>{ if(joy.active && e.pointerId===joy.id){ e.preventDefault(); move(e); } });
+  const up=e=>{ if(e.pointerId===joy.id) joyEnd(); };
+  zone.addEventListener('pointerup',up); zone.addEventListener('pointercancel',up); zone.addEventListener('lostpointercapture',up);
+})();
 function syncControlLights(){ document.querySelectorAll('#controls [data-k]').forEach(el=>{ const k=el.dataset.k; el.classList.toggle('down',!!(keyHeld[k]||btnHeld[k])); }); }
 function layoutControls(){
   const r=clamp(U*8.5,34,58);
   let topY=H;
-  const dp=$('dpad');
+  const dp=document.body.classList.contains('touch')? $('joy') : $('dpad');
   if(document.body.classList.contains('playing') && dp){ const rc=dp.getBoundingClientRect(); if(rc.height && W<H*1.1) topY=rc.top-6; }
   maxY = topY - r*.9;
 }
