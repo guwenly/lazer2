@@ -590,6 +590,7 @@ function updateBg(dt, time, moving) {
   for (const n of nebs) { const u = n.userData; u.sy += (speed * 0.012 * dt) / H; if (u.sy > 1.3) { u.sy = -0.3; u.sx = Math.random(); } const s = toWorld(u.sx * W, u.sy * H, u.z, tmpV); n.position.copy(tmpV); n.scale.setScalar(u.k); n.material.rotation = u.rot + time * 0.01; }
 }
 
+function hued(make, h) { if (!h) return make; return () => { const it = make(); it.g.traverse(m => { if (!m.material) return; for (const mt of [].concat(m.material)) { if (SHARED.has(mt) || mt.userData.hued) continue; mt.userData.hued = 1; for (const c of [mt.color, mt.emissive]) { if (!c) continue; c.offsetHSL(h, 0, 0); const o = c.set.bind(c); c.set = (...q) => { o(...q); c.offsetHSL(h, 0, 0); return c; }; } if (mt.sheenColor) mt.sheenColor.offsetHSL(h, 0, 0); } }); it.hue = h; return it; }; }
 /* ---------- frame ---------- */
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), cc = new Color();
 function syncWorld(time, dt, live) {
@@ -605,7 +606,7 @@ function syncWorld(time, dt, live) {
   aura.visible = showShip && P.triple > 0; aura.position.set(px, -py, -10); aura.scale.setScalar(P.r * 3.4); aura.material.opacity = 0.3 + 0.15 * Math.sin(time * 10);
 
   for (const e of enemies) pool('e_' + e.kind, ENEMY[e.kind] || ENEMY.blob).get(e).update(e, time, (px - e.x) / 50, (py - e.y) / 50);
-  if (boss) pool('b_' + boss.type, BOSS[boss.type] || BOSS.jelly).get(boss).update(boss, time, (px - boss.x) / 30, (py - boss.y) / 30);
+  if (boss) pool('b_' + boss.type + (boss.hue || ''), hued(BOSS[boss.type] || BOSS.jelly, boss.hue)).get(boss).update(boss, time, (px - boss.x) / 30, (py - boss.y) / 30);
   for (const b of bullets) pool('s' + b.kind, SHOT[b.kind] || SHOT[3]).get(b).update(b, time);
   for (const b of ebul) pool('es_' + b.kind, ESHOT[b.kind] || ESHOT.orb).get(b).update(b, time);
   for (const p of pickups) pool('pk_' + p.kind, PICK[p.kind] || PICK.star).get(p).update(p, time);
