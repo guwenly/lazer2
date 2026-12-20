@@ -113,6 +113,9 @@ body.playing #topbar{display:none}
 .planet{width:100%;height:100%;border-radius:50%;position:relative;flex:none;
   background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85),transparent 22%),radial-gradient(circle at 40% 35%,var(--c1),var(--c2) 72%);
   box-shadow:inset -10px -14px 0 rgba(0,0,0,.18),0 0 0 6px rgba(255,255,255,.1),0 0 40px var(--glow)}
+.planet.gl{background:none;box-shadow:none}.planet.gl::after{display:none}.planet.gl canvas{position:absolute;left:-35%;top:-35%;width:170%;height:170%;pointer-events:none}
+.node.cur .planet.gl{animation-name:glowgl}.node.cur .planet.gl canvas{filter:drop-shadow(0 0 16px var(--glow))}
+@keyframes glowgl{0%,100%{transform:scale(1,1)}35%{transform:scale(1.07,.94)}65%{transform:scale(.96,1.05)}}
 .node.cur .planet{animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{0%,100%{transform:scale(1,1)}35%{transform:scale(1.07,.94);box-shadow:inset -10px -14px 0 rgba(0,0,0,.18),0 0 0 12px rgba(255,255,255,.18),0 0 70px var(--glow)}65%{transform:scale(.96,1.05)}}
 .planet.ring::after{content:"";position:absolute;left:-26%;right:-26%;top:38%;height:24%;border-radius:50%;border:6px solid rgba(255,235,170,.75);transform:rotate(-14deg);border-top-color:transparent}
@@ -379,6 +382,7 @@ function flame(c,x,y,w,h,time,fc){
   c.fillStyle=g; c.beginPath(); c.moveTo(x-w,y); c.quadraticCurveTo(x-w*.6,y+h*f*.6,x,y+h*f); c.quadraticCurveTo(x+w*.6,y+h*f*.6,x+w,y); c.closePath(); c.fill();
 }
 function drawShip(c,x,y,r,s,time=0,o={}){
+  if(window.R3 && !o.flat){ try{ return window.R3.ship2d(c,x,y,r,s,time,o); }catch(e){ r3fail(e); } }
   const col=PAL[s.color], dark=shade(col,-.42), light=shade(col,.5), las=LASER[s.laser], fc=FLAMES[s.flame];
   const accent = s.color===2 ? '#ff4d8d' : s.color===9 ? '#3a86ff' : '#ffd60a';
   const info=SHIP_INFO[s.shape];
@@ -439,6 +443,7 @@ function glass(c,x,y,rx,ry,dome){
 /* ---------- PILOT (hangar & end screens only, never in gameplay) ---------- */
 const SKIN=['#ffd8b5','#8d5a3b'];
 function drawPilot(c,x,y,r,p,time=0,o={}){
+  if(window.R3){ try{ return window.R3.pilot2d(c,x,y,r,p,time,o); }catch(e){ r3fail(e); } }
   const col=PAL[p.color], dark=shade(col,-.42), light=shade(col,.45);
   c.save(); c.translate(x,y); c.scale(r/50,r/50);
   if(o.squish){ c.translate(0,52); squash(c,o.squish); c.translate(0,-52); }
@@ -488,6 +493,13 @@ function drawPilot(c,x,y,r,p,time=0,o={}){
     c.fillStyle='#f5deb3'; c.beginPath(); c.ellipse(0,hy+9,11,8,0,0,7); c.fill();
     faceY=hy-2; blush(c,hy);
   }
+  drawFace(c,p,faceY,ink);
+  c.strokeStyle=OUT; c.lineWidth=3.5;
+  drawHat(c,p.hat,top,hy,time);
+  c.restore();
+}
+function drawFace(c,p,faceY,ink){
+  c.lineJoin='round'; c.lineCap='round';
   c.fillStyle=ink; c.strokeStyle=ink; c.lineWidth=3;
   const ey=faceY, my=faceY+4, animal=p.type>=4;
   if(p.face===0){ eyesDot(c,ey); mouthSmile(c,my,animal); }
@@ -501,9 +513,6 @@ function drawPilot(c,x,y,r,p,time=0,o={}){
   else if(p.face===4){ eyesDot(c,ey); c.fillStyle='#4a1020'; c.beginPath(); c.moveTo(-8,my+1); c.quadraticCurveTo(0,my+14,8,my+1); c.closePath(); c.fill(); c.fillStyle='#fff'; c.fillRect(-5,my+1,10,3); }
   else { c.beginPath(); c.arc(-7,ey,3.6,Math.PI+.3,-.3); c.stroke(); c.beginPath(); c.arc(7,ey,3.6,Math.PI+.3,-.3); c.stroke(); mouthSmile(c,my,animal); }
   if(animal){ c.fillStyle=p.type===4?'#ff8fab':OUT; c.beginPath(); c.moveTo(-3.5,faceY+5); c.lineTo(3.5,faceY+5); c.lineTo(0,faceY+9); c.closePath(); c.fill(); }
-  c.strokeStyle=OUT; c.lineWidth=3.5;
-  drawHat(c,p.hat,top,hy,time);
-  c.restore();
 }
 function blush(c,hy){ c.fillStyle='rgba(255,110,140,.42)'; c.beginPath(); c.arc(-12,hy+8,4,0,7); c.arc(12,hy+8,4,0,7); c.fill(); }
 function eyesDot(c,ey){ c.beginPath(); c.arc(-7,ey-1,3.4,0,7); c.arc(7,ey-1,3.4,0,7); c.fill(); const f=c.fillStyle; c.fillStyle='#fff'; c.beginPath(); c.arc(-6,ey-2.3,1.1,0,7); c.arc(8,ey-2.3,1.1,0,7); c.fill(); c.fillStyle=f; }
@@ -762,9 +771,11 @@ function drawBg(dt,time){
     if(moving && s.z>.7) c.fillRect(s.x,s.y,sz*.6,sz*5); else c.fillRect(s.x,s.y,sz,sz);
     if(s.z>.93){ c.fillStyle=`rgba(255,255,255,${a*.25})`; c.fillRect(s.x-sz*1.5,s.y+sz*.3,sz*4,sz*.4); c.fillRect(s.x+sz*.3,s.y-sz*1.5,sz*.4,sz*4); }
   }
-  for(let i=confetti.length-1;i>=0;i--){ const f=confetti[i]; f.vy+=200*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.a+=f.va*dt;
-    c.save(); c.translate(f.x,f.y); c.rotate(f.a); c.fillStyle=f.col; if(f.round){ c.beginPath(); c.arc(0,0,5,0,7); c.fill(); } else { rr(c,-6,-3,12,6,3); c.fill(); } c.restore(); if(f.y>H+20) confetti.splice(i,1); }
+  stepConfetti(dt);
+  for(const f of confetti){ c.save(); c.translate(f.x,f.y); c.rotate(f.a); c.fillStyle=f.col; if(f.round){ c.beginPath(); c.arc(0,0,5,0,7); c.fill(); } else { rr(c,-6,-3,12,6,3); c.fill(); } c.restore(); }
 }
+function stepConfetti(dt){ for(let i=confetti.length-1;i>=0;i--){ const f=confetti[i]; f.vy+=200*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.a+=f.va*dt; if(f.y>H+20) confetti.splice(i,1); } }
+function r3fail(e){ console.error('3D renderer failed, using 2D',e); if(window.R3) window.R3.disable(); }
 function burstConfetti(n=140){ for(let i=0;i<n;i++) confetti.push({x:W/2+rnd(-W*.3,W*.3),y:H*.3+rnd(-50,50),vx:rnd(-260,260),vy:rnd(-620,-200),a:rnd(0,6),va:rnd(-8,8),col:pick(PAL),round:Math.random()<.4}); }
 
 /* ---------- GAME ---------- */
@@ -952,6 +963,8 @@ function drawEShot(c,b){
 function render(time){
   const c=gc.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,W,H);
   if(!P || !(G.mode==='play'||G.mode==='done'||G.mode==='lose')) return;
+  if(window.R3){ for(const p of parts){ if(!p.txt) continue; c.globalAlpha=Math.max(0,p.life/p.max); c.font=`700 ${Math.round(clamp(U*5,20,40))}px ${FONT}`; c.textAlign='center'; c.lineWidth=6; c.strokeStyle=OUT; c.strokeText(p.txt,p.x,p.y); c.fillStyle=p.col; c.fillText(p.txt,p.x,p.y); }
+    c.globalAlpha=1; if(G.mode==='play') drawHUD(c,time); return; }
   c.save();
   if(shake>0) c.translate(rnd(-1,1)*shake*U*4,rnd(-1,1)*shake*U*4);
   for(const p of pickups){ const s=U*3.4, bounce=Math.sin(p.t*6), gc2=p.kind==='star'?'#ffe66d':p.kind==='shield'?'#7cf5ff':'#ff6b9a';
@@ -1076,7 +1089,7 @@ function buildMap(){
     const b=document.createElement('button'); b.className='node'+(i>=un?' locked':'')+(i===un-1?' cur':'');
     const [c1,c2,glow,ring]=ep.theme.node; b.style.setProperty('--c1',c1); b.style.setProperty('--c2',c2); b.style.setProperty('--glow',glow);
     const stars=S.prog[i]||0;
-    b.innerHTML=`<div class="planet${ring?' ring':''}"><span class="num">${i+1}</span></div><div class="nm"></div><div class="st"></div>`;
+    b.innerHTML=`<div class="planet${ring?' ring':''}${window.R3?' gl':''}">${window.R3?'<canvas></canvas>':''}<span class="num">${i+1}</span></div><div class="nm"></div><div class="st"></div>`;
     b.querySelector('.nm').textContent=epName(i);
     b.querySelector('.st').innerHTML='<b>★</b>'.repeat(stars)+'★'.repeat(3-stars);
     b.addEventListener('click',()=>{ if(i>=un){ tone(200,.15,'square',.08,-60); return; } audio(); sfx.click(); setTimeout(()=>startEpisode(i),180); });
@@ -1150,6 +1163,7 @@ function drawPreviews(time,dt){
     if(designStep===1) drawPilot(c,w/2,h*.47,m*.36,S.pilot,time,{wave:true,squish:PV.jx+breathe});
     else drawShip(c,w/2,h*.44+Math.sin(time*2)*m*.02,m*.32,S.ship,time,{tilt:Math.sin(time*1.3)*.1,squish:PV.jx+breathe});
     thumbT+=dt; if(thumbT>.06){ thumbT=0; const live=(designStep===1 && (curTab===0||curTab===3)) || (designStep===2 && (curTab===3||curTab===5)); if(live) document.querySelectorAll('#choices .opt').forEach(b=>b._draw&&b._draw(time)); } }
+  if(on('sMap') && window.R3) document.querySelectorAll('#mapArea .planet.gl canvas').forEach((cv,i)=>{ const {c,w,h}=fitCanvas(cv); c.clearRect(0,0,w,h); try{ window.R3.planet2d(c,w,h,i,time); }catch(e){ r3fail(e); } });
   if(on('sMap')){ const {c,w,h}=fitCanvas($('mapShip')); c.clearRect(0,0,w,h); const hop=Math.abs(Math.sin(time*3)); drawShip(c,w/2,h*.55-hop*h*.08,Math.min(w,h)*.32,S.ship,time,{tilt:.25,squish:(1-hop)*.12-.04}); }
   if(on('sDone')){ const {c,w,h}=fitCanvas($('doneCanvas')); c.clearRect(0,0,w,h); const m=Math.min(w*.5,h), hop=Math.abs(Math.sin(time*4));
     drawShip(c,w*.66,h*.46+Math.sin(time*2)*h*.03,m*.36,S.ship,time,{tilt:.12,squish:Math.sin(time*5)*.05});
@@ -1161,7 +1175,7 @@ function drawPreviews(time,dt){
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000); last=now; const time=now/1000;
-  drawBg(dt,time);
+  if(window.R3){ stepConfetti(dt); try{ window.R3.frame(time,dt); }catch(e){ r3fail(e); drawBg(dt,time); } } else drawBg(dt,time);
   if(G.mode==='play' && !G.paused){ update(dt); syncControlLights(); }
   render(time);
   drawPreviews(time,dt);
@@ -1170,5 +1184,7 @@ function loop(now){
 resize(); applyLang(); requestAnimationFrame(loop);
 if(document.fonts) document.fonts.ready.then(()=>{ if(designStep) renderDesigner(); });
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="r3.js"></script>
 </body>
 </html>
