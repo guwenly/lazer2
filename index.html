@@ -420,6 +420,25 @@ const DEF = { lang:'tr', sound:true, made:false, prog:[0,0,0,0,0,0,0,0,0,0], tro
   pilot:{type:0,color:6,face:0,hat:1}, ship:{shape:0,color:0,paint:3,flame:0,laser:4,shot:0} };
 let S = (()=>{ try{ const s=JSON.parse(localStorage.getItem('lazer2v2')); if(s&&s.pilot&&s.ship){ const d=structuredClone(DEF); return Object.assign(d,s,{pilot:Object.assign(d.pilot,s.pilot),ship:Object.assign(d.ship,s.ship),stats:Object.assign(d.stats,s.stats||{}),troph:Object.assign({},s.troph||{})}); } }catch(e){} return structuredClone(DEF); })();
 const save = ()=>{ try{ localStorage.setItem('lazer2v2',JSON.stringify(S)); }catch(e){} };
+/* ---------- carry the save to the main address ---------- */
+const HOME_URL='https://lazer2.mekalanet.com/';
+(()=>{ try{
+  const m=location.hash.match(/^#s=([A-Za-z0-9+/=_-]+)/);
+  if(m){ const inc=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
+    if(inc && inc.pilot && inc.ship){
+      if(!S.made && inc.made){ S.pilot=Object.assign(S.pilot,inc.pilot); S.ship=Object.assign(S.ship,inc.ship); S.lang=inc.lang||S.lang; S.sound=inc.sound!==false; }
+      S.made = S.made || !!inc.made;
+      (inc.prog||[]).forEach((v,i)=>{ S.prog[i]=Math.max(S.prog[i]||0,v||0); });
+      for(const k in (inc.troph||{})) if(!S.troph[k]) S.troph[k]=inc.troph[k];
+      S.best=Math.max(S.best||0,inc.best||0);
+      for(const k in (inc.stats||{})) S.stats[k]=Math.max(S.stats[k]||0,inc.stats[k]||0);
+      if(!S.resume && inc.resume) S.resume=inc.resume;
+      save(); }
+    history.replaceState(null,'',location.pathname+location.search); }
+  else if(location.hostname==='guwenly.github.io'){
+    const b=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,'-').replace(/\//g,'_');
+    location.replace(HOME_URL+'#s='+b); }
+}catch(e){} })();
 const t = k => T[S.lang][k] || k;
 const epName = i => S.lang==='tr'? EPS[i].tr : EPS[i].en;
 const bossName = i => S.lang==='tr'? EPS[i].btr : EPS[i].ben;
@@ -890,7 +909,11 @@ function nextWave(){
   G.ep=G.stage%EPS.length; EP=endlessEP(G.stage); setTheme(EP.theme);
   P.hearts=Math.min(MAXH,P.hearts+1); kills=0; phase='intro'; phaseT=0; spawnT=1.5;
   banner('intro',`${t('wave')} ${G.stage+1}`,epName(G.ep)); sfx.intro(); musicMode='calm';
+  setResume();
 }
+function setResume(){ S.resume = G.endless? {endless:1,stage:G.stage,score:G.score,bosses:G.bosses,boss:phase==='warn'||phase==='boss'?1:0} : {ep:G.ep,boss:phase==='warn'||phase==='boss'?1:0}; save(); updatePlayLabel(); }
+function clearResume(){ if(S.resume){ delete S.resume; save(); updatePlayLabel(); } }
+function updatePlayLabel(){ const r=S.resume, b=$('playBtn').querySelector('b'); if(!b) return; b.textContent = r&&S.made? t('resume') : t('play'); }
 function startEpisode(i,atBoss,endless){
   if(!endless) G.endless=false;
   G.ep=i; EP=G.endless? endlessEP(G.stage) : EPS[i]; setTheme(EP.theme);
@@ -902,10 +925,11 @@ function startEpisode(i,atBoss,endless){
   if(atBoss) bossWarning(); else { if(G.endless) banner('intro',t('endlessT'),`${t('wave')} ${G.stage+1} · ${epName(i)}`); else banner('intro',`${t('ep')} ${i+1}`,epName(i)); sfx.intro();
     const h=$('hint'); h.textContent=document.body.classList.contains('touch')? t('hintTouch'):t('hintKeys'); h.classList.add('on'); setTimeout(()=>h.classList.remove('on'),4000); }
   musicStart(atBoss?'boss':'calm'); musicMode=atBoss?'boss':'calm';
+  if(!atBoss) setResume();
 }
 function banner(kind,a,b){ const el=$('banner'); el.className='on '+kind; el.querySelector('.b1').textContent=a; el.querySelector('.b2').textContent=b||''; }
 function hideBanner(){ $('banner').className=''; }
-function bossWarning(){ phase='warn'; phaseT=0; banner('warn',t('boss'),bossName(G.ep)); sfx.alarm(); musicMode='boss'; }
+function bossWarning(){ phase='warn'; setResume(); phaseT=0; banner('warn',t('boss'),bossName(G.ep)); sfx.alarm(); musicMode='boss'; }
 function spawnEnemy(kind){
   kind = kind || (kills<3 ? EP.kinds[0] : pick(EP.kinds));
   const r=clamp(U*5.2,22,42);
@@ -1030,6 +1054,7 @@ function killBoss(){
 function endEpisode(won){
   G.mode=won?'done':'lose'; document.body.classList.remove('playing'); hideBanner(); $('hint').classList.remove('on'); releaseAll();
   musicStop();
+  if(won || G.endless) clearResume();
   if(won){
     const stars = P.hearts>=4?3:P.hearts>=2?2:1;
     S.prog[G.ep]=Math.max(S.prog[G.ep]||0,stars); save();
@@ -1141,6 +1166,7 @@ function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.t
 function applyLang(){
   document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  updatePlayLabel();
   document.querySelectorAll('#langBox .pill').forEach(b=>b.classList.toggle('sel',b.dataset.lang===S.lang));
   $('soundBtn').textContent=S.sound?'🔊':'🔇';
   if(designStep) renderDesigner();
@@ -1189,7 +1215,10 @@ function renderDesigner(){
   requestAnimationFrame(()=>box.querySelectorAll('.opt').forEach(b=>b._draw&&b._draw()));
 }
 function openDesigner(step){ designStep=step; G.mode='design'; setTheme(MENU_THEME); curTab=0; show('sDesign'); renderDesigner(); poke(PV,5); }
-$('playBtn').addEventListener('click',()=>{ audio(); sfx.click(); if(S.made) openMap(); else openDesigner(1); });
+function resumeGame(){ const r=S.resume; if(!r) return openMap();
+  if(r.endless){ G.endless=true; G.stage=r.stage||0; G.score=r.score||0; G.bosses=r.bosses||0; startEpisode(G.stage%EPS.length,!!r.boss,true); }
+  else startEpisode(clamp(r.ep|0,0,EPS.length-1),!!r.boss); }
+$('playBtn').addEventListener('click',()=>{ audio(); sfx.click(); if(!S.made) openDesigner(1); else if(S.resume) resumeGame(); else openMap(); });
 $('nextBtn').addEventListener('click',()=>{ sfx.click(); if(designStep===1) openDesigner(2); else { S.made=true; save(); openMap(); } });
 $('backBtn').addEventListener('click',()=>{ sfx.click(); if(designStep===2) openDesigner(1); else if(S.made) openMap(); else goHome(); });
 $('diceBtn').addEventListener('click',()=>{ S.stats.dice=(S.stats.dice||0)+1; if(S.stats.dice>=5) award('dice');
