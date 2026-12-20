@@ -978,14 +978,14 @@ function update(dt){
     spawnT-=dt; if(spawnT<=0){ spawnEnemy(); spawnT=Math.max(.8,1.5-kills*.03)/EP.speed*rnd(.8,1.2); }
     if(kills>=EP.target) bossWarning();
   } else if(phase==='warn'){
-    if(phaseT>2.6){ hideBanner(); phase='boss'; const bc=EP.boss, r=clamp(U*17,70,150);
+    { phase='boss'; const bc=EP.boss, r=clamp(U*17,70,150);
       boss={type:bc.type,hue:bc.hue||0,x:W/2,y:-r*1.6,r,hp:bc.hp,max:bc.hp,t:0,atk:2,flash:0,enter:true,pat:0,queue:[],mouth:0,jx:0,jv:0}; }
-  } else if(phase==='boss' && boss){ updateBoss(dt); }
+  } else if(phase==='boss' && boss){ if(phaseT>1.2) hideBanner(); updateBoss(dt); }
 
   for(let i=bullets.length-1;i>=0;i--){ const b=bullets[i]; b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.y<-40||b.x<-40||b.x>W+40){ bullets.splice(i,1); continue; }
     let hit=false;
     for(const e of enemies){ if(!e.dead && Math.hypot(e.x-b.x,e.y-b.y)<e.r+U*1.5){ e.hp--; e.flash=.18; poke(e,4.5); hit=true; if(e.hp<=0) killEnemy(e); else sfx.boing(); break; } }
-    if(!hit && boss && !boss.enter){ const dx=(b.x-boss.x)/(boss.r*.95), dy=(b.y-boss.y)/(boss.r*.8); if(dx*dx+dy*dy<1){ hit=true; boss.hp--; boss.flash=.12; poke(boss,1.1); sfx.bossHit(); addScore(2); explode(b.x,b.y,'#fff36b',4,.6); if(boss.hp<=0) killBoss(); } }
+    if(!hit && boss && boss.y>-boss.r*.3){ const dx=(b.x-boss.x)/(boss.r*.95), dy=(b.y-boss.y)/(boss.r*.8); if(dx*dx+dy*dy<1){ hit=true; boss.hp--; boss.flash=.12; poke(boss,1.1); sfx.bossHit(); addScore(2); explode(b.x,b.y,'#fff36b',4,.6); if(boss.hp<=0) killBoss(); } }
     if(hit) bullets.splice(i,1);
   }
   for(const e of enemies){ if(e.dead) continue; e.t+=dt; e.flash=Math.max(0,e.flash-dt); e.y+=e.vy*dt; spring(e,dt,150,7);
@@ -1014,7 +1014,7 @@ function update(dt){
 function updateBoss(dt){
   const b=boss, bc=EP.boss; b.t+=dt; b.flash=Math.max(0,b.flash-dt); b.mouth=Math.max(0,b.mouth-dt); spring(b,dt,120,6);
   const homeY=Math.max(H*.26,b.r*1.35+70);
-  if(b.enter){ b.y+=(homeY-b.y)*Math.min(1,dt*1.6); if(Math.abs(b.y-homeY)<3){ b.enter=false; poke(b,5); sfx.boing(); } return; }
+  if(b.enter){ b.y+=H*.42*dt*EP.speed; if(b.y>=homeY){ b.y=homeY; b.enter=false; b.t=0; poke(b,5); sfx.boing(); } return; }
   const span=Math.max(0,W/2-b.r*1.15);
   if(b.type==='jelly'){ b.x=W/2+Math.sin(b.t*.6)*span; const hop=Math.abs(Math.sin(b.t*2)); b.y=homeY-hop*U*5; if(hop<.06 && !b.landed){ poke(b,2.2); b.landed=true; } if(hop>.3) b.landed=false; }
   else if(b.type==='rock'){ b.x=W/2+Math.sin(b.t*.4)*span; b.y=homeY+Math.sin(b.t*.9)*U*2; }
