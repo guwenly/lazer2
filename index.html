@@ -1153,7 +1153,10 @@ document.querySelectorAll('#controls [data-k]').forEach(el=>{
 });
 /* ---------- JOYSTICK (phones & tablets): touch anywhere on the left side, drag to fly ---------- */
 const joy={active:false,id:null,x:0,y:0,cx:0,cy:0};
-if(matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints||0)>0) document.body.classList.add('touch');
+function setTouch(){ if(document.body.classList.contains('touch')) return; document.body.classList.add('touch'); releaseAll(); layoutControls(); }
+if(matchMedia('(pointer:coarse), (any-pointer:coarse)').matches || (navigator.maxTouchPoints||0)>0 || 'ontouchstart' in window) document.body.classList.add('touch');
+addEventListener('touchstart',setTouch,{passive:true,capture:true});
+addEventListener('pointerdown',e=>{ if(e.pointerType==='touch'||e.pointerType==='pen') setTouch(); },true);
 function joyEnd(){ joy.active=false; joy.id=null; joy.x=joy.y=0; const jb=$('joy'); if(!jb) return; jb.style.left=jb.style.top=jb.style.bottom=''; jb.className='idle'; $('joyKnob').style.transform=''; }
 (()=>{ const zone=$('joyZone'), jb=$('joy'), knob=$('joyKnob');
   function move(e){ const R=jb.offsetWidth/2, dx=e.clientX-joy.cx, dy=e.clientY-joy.cy, d=Math.hypot(dx,dy), max=R*.62, m=Math.min(d,max);
@@ -1214,6 +1217,6 @@ resize(); applyLang(); requestAnimationFrame(loop);
 if(document.fonts) document.fonts.ready.then(()=>{ if(designStep) renderDesigner(); });
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="r3.js"></script>
+<script type="module" src="r3.js?v=4"></script>
 </body>
 </html>
