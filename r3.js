@@ -525,6 +525,32 @@ const PICK = {
   shield: () => { const g = new THREE.Group(), m = M(sphG, fresnelMat('#7cf5ff'), g), sh2 = ell(SHINE, g, -0.4, 0.45, 0.8, 0.28, 0.16, 0.05), h = sprite('#7cf5ff', 1, 0.45); g.add(h);
     return { g, update(p) { const s = U * 3.4, bo = Math.sin(p.t * 6); g.position.set(p.x, -p.y, 10); g.scale.set(1 + bo * 0.12, 1 - bo * 0.12, 1); m.scale.setScalar(s); sh2.position.set(-0.4 * s, 0.45 * s, 0.8 * s); sh2.scale.set(0.28 * s, 0.16 * s, 0.05 * s); h.scale.setScalar(s * 4.4); } }; },
 };
+const coinG = sh(new THREE.CylinderGeometry(0.62, 0.62, 0.22, 36));
+const coinStarM = sh(plastic('#fff3a8', { metalness: 0.5, emissive: col3('#ffb703'), emissiveIntensity: 0.45 }));
+function bubble(col, inner) {
+  return () => { const g = new THREE.Group(), b = M(sphG, fresnelMat(col), g), h = sprite(col, 1, 0.5), ic = new THREE.Group(); g.add(h, ic); inner(ic);
+    const sh2 = ell(SHINE, g, 0, 0, 0, 1);
+    return { g, update(p) { const s = U * 3.4, bo = Math.sin(p.t * 6); g.position.set(p.x, -p.y, 10); g.scale.set(1 + bo * 0.1, 1 - bo * 0.1, 1); b.scale.setScalar(s * 1.08);
+      ic.scale.setScalar(s); ic.rotation.y = Math.sin(p.t * 2.5) * 0.7; h.scale.setScalar(s * 4.4); sh2.position.set(-0.42 * s, 0.48 * s, 0.85 * s); sh2.scale.set(0.26 * s, 0.14 * s, 0.05 * s); } }; };
+}
+Object.assign(PICK, {
+  magnet: bubble('#ff6b6b', ic => { const m = plastic('#e63946'), t = metal('#e8ecf5', { roughness: 0.2 });
+    M(new THREE.TorusGeometry(0.36, 0.14, 14, 28, Math.PI), m, ic, 0, -0.05, 0).rotation.z = Math.PI;
+    for (const x of [-0.36, 0.36]) { M(new THREE.CylinderGeometry(0.14, 0.14, 0.32, 16), m, ic, x, 0.11, 0); M(new THREE.CylinderGeometry(0.145, 0.145, 0.16, 16), t, ic, x, 0.35, 0); } }),
+  mega: bubble('#7cf5ff', ic => { const b = M(boltG, plastic('#bff8ff', { emissive: col3('#00c8ff'), emissiveIntensity: 0.9 }), ic); b.scale.setScalar(0.72); }),
+  drones: bubble('#4cc9f0', ic => { const m = plastic('#3a86ff'), f = glowM('#ffb703', 2);
+    for (const [x, y, k] of [[-0.36, -0.12, 0.8], [0.36, -0.12, 0.8], [0, 0.2, 1]]) { M(new THREE.ConeGeometry(0.15 * k, 0.42 * k, 16), m, ic, x, y, 0); ell(f, ic, x, y - 0.26 * k, 0, 0.06 * k, 0.09 * k, 0.06 * k); } }),
+  slow: bubble('#c77dff', ic => { const f = M(new THREE.CylinderGeometry(0.48, 0.48, 0.12, 36), WHITE, ic); f.rotation.x = Math.PI / 2;
+    M(new THREE.TorusGeometry(0.48, 0.07, 10, 36), plastic('#9b5de5'), ic);
+    M(capsule(0.045, 0.26), INK, ic, 0, 0.15, 0.08); const h2 = M(capsule(0.045, 0.18), INK, ic, 0.12, 0, 0.08); h2.rotation.z = Math.PI / 2; }),
+  bomb: bubble('#ff9f1c', ic => { ell(plastic('#2b2350', { roughness: 0.3 }), ic, 0, -0.08, 0, 0.44); const c = M(new THREE.CylinderGeometry(0.11, 0.11, 0.14, 14), metal('#c9cfe0'), ic, 0.2, 0.3, 0); c.rotation.z = -0.6;
+    const sp = sprite('#ffd60a', 0.55, 1); sp.position.set(0.3, 0.46, 0); ic.add(sp); }),
+  coin: () => { const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+    const c = M(coinG, GOLD, body); c.rotation.x = Math.PI / 2;
+    const a = M(starG, coinStarM, body, 0, 0, 0.13); a.scale.setScalar(0.42); const b = M(starG, coinStarM, body, 0, 0, -0.13); b.scale.setScalar(0.42); b.rotation.y = Math.PI;
+    const h = sprite('#ffd60a', 1, 0.4); g.add(h);
+    return { g, update(p) { const s = U * 2.3; g.position.set(p.x, -p.y, 10); body.scale.setScalar(s); body.rotation.y = p.t * 4.5; h.scale.setScalar(s * 3.4); } }; },
+});
 function makeRing() { const mat = addM('#ffffff', 1), g = new THREE.Mesh(ringG, mat); return { g, update(p, a) { g.position.set(p.x, -p.y, 12); g.scale.setScalar(Math.max(1, p.r)); mat.color.set(p.col).multiplyScalar(1.6); mat.opacity = a; } }; }
 const MAXP = 900;
 const gooIM = new THREE.InstancedMesh(sphLo, plastic('#ffffff', { roughness: 0.22 }), MAXP);
@@ -537,7 +563,7 @@ world.add(gooIM, sparkIM, starIM); scene.add(confIM, confIM2);
 const flash = new THREE.PointLight('#ffffff', 0, 0, 0); scene.add(flash); let flashI = 0;
 
 /* ---------- player extras ---------- */
-let ship = null, shipKey = '';
+let ship = null, shipKey = '', droneShips = [], droneKey = '';
 const shieldM = new THREE.Mesh(sphG, fresnelMat('#9ff8ff')); world.add(shieldM);
 const shieldShine = ell(SHINE, world, 0, 0, 0, 1);
 const aura = sprite('#ffe66d', 1, 0.3); world.add(aura);
@@ -604,6 +630,9 @@ function syncWorld(time, dt, live) {
   shieldM.visible = shieldShine.visible = sOn; shieldM.position.set(px, -py, 0); shieldM.scale.set(P.r * 1.35 * (1 + w), P.r * 1.35 * (1 - w), P.r * 1.35);
   shieldShine.position.set(px - P.r * 0.62, -py + P.r * 0.72, P.r * 0.9); shieldShine.scale.set(P.r * 0.17, P.r * 0.08, P.r * 0.03); shieldShine.rotation.z = 0.7;
   aura.visible = showShip && P.triple > 0; aura.position.set(px, -py, -10); aura.scale.setScalar(P.r * 3.4); aura.material.opacity = 0.3 + 0.15 * Math.sin(time * 10);
+  const dOn = showShip && P.drones > 0 && P.dr;
+  if (dOn && key !== droneKey) { for (const d of droneShips) { world.remove(d); dispose(d); } droneShips = [0, 1].map(() => { const d = makeShip(S.ship); world.add(d); return d; }); droneKey = key; }
+  droneShips.forEach((d, i) => { d.visible = !!dOn; if (dOn) { const q = P.dr[i], s2 = sc * 0.5; d.position.set(q.x, -q.y, 0); d.scale.set(s2, s2, s2); d.rotation.set(-0.5, Math.sin(time * 3 + i * 2) * 0.35, 0); d.userData.tick(time, false); } });
 
   for (const e of enemies) pool('e_' + e.kind, ENEMY[e.kind] || ENEMY.blob).get(e).update(e, time, (px - e.x) / 50, (py - e.y) / 50);
   if (boss) pool('b_' + boss.type + (boss.hue || ''), hued(BOSS[boss.type] || BOSS.jelly, boss.hue)).get(boss).update(boss, time, (px - boss.x) / 30, (py - boss.y) / 30);
