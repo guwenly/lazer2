@@ -619,6 +619,7 @@ function updateBg(dt, time, moving) {
 function hued(make, h) { if (!h) return make; return () => { const it = make(); it.g.traverse(m => { if (!m.material) return; for (const mt of [].concat(m.material)) { if (SHARED.has(mt) || mt.userData.hued) continue; mt.userData.hued = 1; for (const c of [mt.color, mt.emissive]) { if (!c) continue; c.offsetHSL(h, 0, 0); const o = c.set.bind(c); c.set = (...q) => { o(...q); c.offsetHSL(h, 0, 0); return c; }; } if (mt.sheenColor) mt.sheenColor.offsetHSL(h, 0, 0); } }); it.hue = h; return it; }; }
 /* ---------- frame ---------- */
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), cc = new Color();
+const mateObjs = new Map();
 function syncWorld(time, dt, live) {
   const px = P.x, py = P.y;
   const key = JSON.stringify(S.ship); if (key !== shipKey) { if (ship) { world.remove(ship); dispose(ship); } ship = makeShip(S.ship); world.add(ship); shipKey = key; }
@@ -633,6 +634,18 @@ function syncWorld(time, dt, live) {
   const dOn = showShip && P.drones > 0 && P.dr;
   if (dOn && key !== droneKey) { for (const d of droneShips) { world.remove(d); dispose(d); } droneShips = [0, 1].map(() => { const d = makeShip(S.ship); world.add(d); return d; }); droneKey = key; }
   droneShips.forEach((d, i) => { d.visible = !!dOn; if (dOn) { const q = P.dr[i], s2 = sc * 0.5; d.position.set(q.x, -q.y, 0); d.scale.set(s2, s2, s2); d.rotation.set(-0.5, Math.sin(time * 3 + i * 2) * 0.35, 0); d.userData.tick(time, false); } });
+  // co-op friends: each one flies their own ship design
+  const seen = new Set();
+  for (const m of (typeof mates !== 'undefined' ? mates : [])) {
+    const ds = m.design || S.ship, k = JSON.stringify(ds); let it = mateObjs.get(m.id);
+    if (!it || it.key !== k) { if (it) { world.remove(it.g); dispose(it.g); for (const d of it.dr) { world.remove(d); dispose(d); } } it = { g: makeShip(ds), key: k, dr: [makeShip(ds), makeShip(ds)] }; world.add(it.g); it.dr.forEach(d => world.add(d)); mateObjs.set(m.id, it); }
+    seen.add(m.id);
+    const vis = !m.dead && !(m.inv > 0 && Math.floor(time * 12) % 2) && !(m.down && Math.floor(time * 4) % 2);
+    const g = it.g, msc = m.r / 50, mj = (m.jx || 0) + Math.sin(time * 4 + 1) * 0.02, tl = m.tilt || 0;
+    g.visible = vis; g.position.set(m.x, -m.y, 0); g.scale.set(msc * (1 + mj), msc * (1 - mj), msc * (1 + mj)); g.rotation.set(-0.5, tl * 2.4, -tl * 0.5); g.userData.tick(time, false);
+    it.dr.forEach((d, i) => { const on = vis && m.drones > 0 && m.dr; d.visible = !!on; if (on) { const q = m.dr[i], s2 = msc * 0.5; d.position.set(q.x, -q.y, 0); d.scale.set(s2, s2, s2); d.rotation.set(-0.5, Math.sin(time * 3 + i * 2) * 0.35, 0); d.userData.tick(time, false); } });
+  }
+  for (const [id, it] of mateObjs) if (!seen.has(id)) { world.remove(it.g); dispose(it.g); for (const d of it.dr) { world.remove(d); dispose(d); } mateObjs.delete(id); }
 
   for (const e of enemies) pool('e_' + e.kind, ENEMY[e.kind] || ENEMY.blob).get(e).update(e, time, (px - e.x) / 50, (py - e.y) / 50);
   if (boss) pool('b_' + boss.type + (boss.hue || ''), hued(BOSS[boss.type] || BOSS.jelly, boss.hue)).get(boss).update(boss, time, (px - boss.x) / 30, (py - boss.y) / 30);
