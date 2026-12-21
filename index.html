@@ -271,7 +271,12 @@ body.touch #dpad{visibility:hidden}
 *{touch-action:manipulation}
 html,body{touch-action:none}
 #controls,#controls *,#joyZone,#joy{touch-action:none}
-#sTitle .credit{position:static;flex:none;margin-top:4px}
+#sTitle .credit{position:static;flex:none;margin-top:4px;grid-area:credit}
+#sTitle{height:100%;height:100dvh}
+#mapArea.tight .nm{display:none}
+#mapArea.tight .st{font-size:16px;letter-spacing:0}
+@media (max-height:720px) and (max-aspect-ratio:1/1){ #sTitle{gap:8px} #sTitle .credit div{padding:6px 16px;font-size:15px} #sTitle .coopbtn{margin-top:4px;height:60px} }
+@media (max-height:500px) and (min-aspect-ratio:1/1){ #sTitle .credit div{padding:4px 14px;font-size:14px} }
 @media (max-height:900px) and (max-aspect-ratio:1/1){ #sTitle{gap:10px} #sTitle .logo{font-size:clamp(60px,15vw,120px)} }
 @media (max-aspect-ratio:1/1){ #sTitle{padding-top:calc(env(safe-area-inset-top) + 72px)} }
 @media (max-height:620px) and (max-aspect-ratio:1/1){ #sTitle .logo{font-size:clamp(48px,13vw,80px)} #sTitle .sub{font-size:18px} #titleShip{width:min(30vw,22vh);height:min(30vw,22vh)} #playBtn{width:110px;height:110px} }
@@ -307,7 +312,7 @@ html,body{touch-action:none}
   .h1,.maphead .h1{font-size:24px}
   .maphead{padding-right:200px;gap:10px;min-height:50px}
   .coinpill{height:44px;font-size:20px;padding:0 12px 0 6px}.coinpill .ic svg{width:30px;height:30px}
-  #sTitle.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;grid-template-areas:"logo ." "sub play" "ship play" "ship coop";align-items:center;justify-items:center;column-gap:16px;row-gap:4px}
+  #sTitle.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"logo ." "sub play" "ship play" "ship coop" "ship credit";align-items:center;justify-items:center;column-gap:16px;row-gap:4px}
   #sTitle .logo{grid-area:logo;font-size:min(20vh,10vw);margin-top:2px}
   #sTitle .sub{grid-area:sub;font-size:18px;margin-top:10px}
   #titleShip{grid-area:ship;width:min(44vh,30vw);height:min(44vh,30vw)}
@@ -1733,8 +1738,9 @@ function layoutMap(){
   const area=$('mapArea'); if(!area || !$('sMap').classList.contains('on')) return;
   const w=area.clientWidth, h=area.clientHeight, portrait=w<h*1.05;
   const n=10;
-  let ns=Math.round(clamp(portrait? Math.min(w*.2,h*.085) : Math.min(w*.085,h*.17),58,118));
+  let ns=Math.round(clamp(portrait? Math.min(w*.2,h*.085) : Math.min(w*.085,h*.17),portrait&&h<520?42:58,118));
   const xs=[], ys=[];
+  area.classList.toggle('tight',!portrait&&w<520);
   const short=!portrait&&h<380, zg=short?.015:.06; if(short) ns=Math.round(clamp(h*.16,40,58));
   const yB=Math.min(.78,(h-ns/2-66)/h-zg), yT=short? (ns/2+8)/h+zg : Math.max(.3,Math.min(yB-.3,(ns/2+12)/h+.06));
   for(let i=0;i<n;i++){
@@ -1883,7 +1889,7 @@ function loop(now){
 resize(); applyLang(); requestAnimationFrame(loop);
 if(document.fonts) document.fonts.ready.then(()=>{ if(designStep) renderDesigner(); });
 </script>
-<script src="net.js?v=2"></script>
+<script src="net.js?v=3"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="r3.js?v=7"></script>
 </body>

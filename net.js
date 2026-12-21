@@ -34,7 +34,7 @@ const css=document.createElement('style'); css.textContent=`
 .coopbtn{margin-top:18px;background:linear-gradient(180deg,#5ee7ff,#2a9df4);box-shadow:0 8px 0 #1c5fa8,inset 0 3px 0 rgba(255,255,255,.45)}
 .coopbtn .ic{width:34px;height:34px}
 .credit{pointer-events:none}
-@media (max-height:780px){ #titleShip{width:min(44vw,30vh,280px);height:min(44vw,30vh,280px)} .coopbtn{margin-top:10px;height:66px} #sTitle .credit{display:none} }
+@media (max-height:780px){ #titleShip{width:min(44vw,30vh,280px);height:min(44vw,30vh,280px)} .coopbtn{margin-top:10px;height:66px} }
 #sCoop{gap:16px;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px;justify-content:safe center;overflow-y:auto}
 #sCoop .maphead{padding-right:0;justify-content:center}
 @media (min-width:701px),(min-aspect-ratio:1/1){ #sCoop .maphead{position:relative;justify-content:center} #sCoop .maphead .btn{position:absolute;left:0} #sCoop .maphead .h1{flex:none;text-align:center} }
@@ -86,7 +86,13 @@ body.coopGuest #doneCanvas,body.coopGuest #loseCanvas{height:min(20vh,150px)}
   .digits{gap:8px}
   .digits b{width:min(13vh,60px);height:min(17vh,74px);font-size:min(12vh,52px);border-radius:16px}
   .pad{grid-template-columns:repeat(3,min(19vh,80px));gap:8px}
-  .pad .btn{height:min(13vh,58px);font-size:28px;border-radius:18px}
+  .pad .btn{height:min(11.5vh,58px);font-size:26px;border-radius:16px}
+  .pad{gap:6px}
+  #cvJoin>p{font-size:17px}
+}
+@media (max-height:360px) and (min-aspect-ratio:1/1){
+  #cvJoin>p{display:none}
+  #sCoop .maphead{min-height:44px}
   #cvRoom.on{display:grid;grid-template-columns:auto auto;column-gap:28px;row-gap:6px;justify-content:center;align-items:center;justify-items:center}
   #cvRoom>p.sub{grid-column:1;grid-row:1;font-size:18px}
   #cCode{grid-column:1;grid-row:2}
@@ -105,6 +111,7 @@ body.coopGuest #doneCanvas,body.coopGuest #loseCanvas{height:min(20vh,150px)}
   #coopPill{height:46px;font-size:18px}
   #rotHint{font-size:16px;padding:6px 14px}
 }
+@media (max-height:640px) and (max-aspect-ratio:1/1){ .cview{gap:8px} .digits b{height:min(9vh,70px);width:min(8vh,60px);font-size:min(7vh,48px)} .pad{gap:8px} .pad .btn{height:min(8.5vh,64px)} #sCoop .btn{height:52px} .cwait{font-size:18px} }
 @media (max-width:700px) and (max-aspect-ratio:1/1){ .slots{flex-wrap:nowrap;gap:8px} .slot{width:min(21vw,110px);height:min(26vw,130px)} }
 #sCoop .cbig{height:clamp(130px,30vw,230px)}
 @media (max-height:760px) and (max-aspect-ratio:1/1){ #sCoop .cbig{height:clamp(120px,32vw,200px)} }
