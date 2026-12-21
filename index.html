@@ -266,6 +266,96 @@ body.touch #dpad{visibility:hidden}
 #bombBtn b{position:absolute;top:-6px;right:-6px;min-width:30px;height:30px;border-radius:15px;background:#fff;color:var(--ink);font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #b9b2e6}
 #bombBtn:active{transform:translateY(4px) scale(1.06,.92)}
 @media (max-width:700px){ .coinpill{height:50px;font-size:22px} .coinpill .ic svg{width:34px;height:34px} #shopGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .buy{min-width:0;width:100%;font-size:24px} .sic{width:70px;height:70px} .sic svg{width:42px;height:42px} .scard b{font-size:17px} }
+
+/* ---------- v9: phones (no zoom, everything fits) ---------- */
+*{touch-action:manipulation}
+html,body{touch-action:none}
+#controls,#controls *,#joyZone,#joy{touch-action:none}
+#sTitle .credit{position:static;flex:none;margin-top:4px}
+@media (max-height:900px) and (max-aspect-ratio:1/1){ #sTitle{gap:10px} #sTitle .logo{font-size:clamp(60px,15vw,120px)} }
+@media (max-aspect-ratio:1/1){ #sTitle{padding-top:calc(env(safe-area-inset-top) + 72px)} }
+@media (max-height:620px) and (max-aspect-ratio:1/1){ #sTitle .logo{font-size:clamp(48px,13vw,80px)} #sTitle .sub{font-size:18px} #titleShip{width:min(30vw,22vh);height:min(30vw,22vh)} #playBtn{width:110px;height:110px} }
+@media (min-aspect-ratio:1/1) and (min-height:501px) and (max-height:900px){ #sTitle{gap:10px;padding-top:calc(env(safe-area-inset-top) + 40px)} #sTitle .logo{font-size:min(14vw,15vh)} }
+@media (max-width:700px) and (max-aspect-ratio:1/1){
+  .maphead{justify-content:center;gap:12px}
+  .maphead>.btn.ghost:first-child{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 14px);width:54px;height:54px;min-width:54px;padding:0;box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.25)}
+  .maphead>.btn.ghost:first-child .ic svg{width:30px;height:30px}
+  #toast{top:calc(env(safe-area-inset-top) + 8px)}
+}
+@media (max-height:720px) and (max-aspect-ratio:1/1){
+  .designer{grid-template-rows:minmax(130px,25vh) 1fr}
+  .card{padding:16px 20px;gap:10px}
+  .big{font-size:clamp(34px,8vw,60px)}
+  .rating{font-size:clamp(44px,10vw,64px)}
+  #doneCanvas{height:min(22vh,160px)}
+  #loseCanvas{height:min(22vh,150px)}
+  .coinrow{font-size:30px}.coinrow .ic svg{width:38px;height:38px}
+  .card .btn{height:64px;min-width:64px}
+}
+@media (max-height:500px) and (min-aspect-ratio:1/1){
+  .screen{padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 12px);gap:8px}
+  #topbar{top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 10px);gap:6px}
+  .pill{height:44px;min-width:44px;font-size:17px;padding:0 10px}
+  .pill svg{width:24px;height:24px}
+  #langBox{padding:3px}#langBox .pill{height:36px;min-width:44px}
+  .btn{height:54px;min-width:54px;padding:0 20px;font-size:20px;box-shadow:0 5px 0 #c46a00,0 8px 16px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.75)}
+  .btn.ghost{box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.25)}
+  .btn.teal{box-shadow:0 5px 0 #14857a,inset 0 3px 0 rgba(255,255,255,.6)}
+  .shopb{box-shadow:0 5px 0 #1f6e00,inset 0 3px 0 rgba(255,255,255,.6)}
+  #endlessBtn{box-shadow:0 5px 0 #a3124e,inset 0 3px 0 rgba(255,255,255,.6)}
+  .btn .ic svg,.btn svg{width:28px;height:28px}
+  .h1,.maphead .h1{font-size:24px}
+  .maphead{padding-right:200px;gap:10px;min-height:50px}
+  .coinpill{height:44px;font-size:20px;padding:0 12px 0 6px}.coinpill .ic svg{width:30px;height:30px}
+  #sTitle.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;grid-template-areas:"logo ." "sub play" "ship play" "ship coop";align-items:center;justify-items:center;column-gap:16px;row-gap:4px}
+  #sTitle .logo{grid-area:logo;font-size:min(20vh,10vw);margin-top:2px}
+  #sTitle .sub{grid-area:sub;font-size:18px;margin-top:10px}
+  #titleShip{grid-area:ship;width:min(44vh,30vw);height:min(44vh,30vw)}
+  #playBtn{grid-area:play;align-self:center;width:min(38vh,140px);height:min(38vh,140px)}
+  #coopBtn{grid-area:coop;align-self:start;margin-top:10px;height:56px}
+  .maphead{padding-top:0;flex-wrap:nowrap;justify-content:flex-start}
+  .maphead .h1{order:0;flex:1 1 auto;flex-basis:auto;text-align:left}
+  #sDesign{padding-top:calc(env(safe-area-inset-top) + 8px)}
+  #sDesign .steps{display:none}
+  #designTitle{font-size:22px;min-height:44px;display:flex;align-items:center}
+  .designer{gap:10px;grid-template-columns:minmax(200px,.8fr) minmax(300px,1.2fr)}
+  .stage{border-radius:22px;min-height:0}
+  .panel{border-radius:22px}
+  .tabs{padding:6px;gap:4px}
+  .tab{min-height:46px;font-size:11px;border-radius:14px}.tab i{font-size:20px}
+  .opt{width:58px;height:58px;border-radius:18px}.opt canvas{border-radius:15px}.opt.swatch{width:48px;height:48px}
+  .choices{gap:8px;padding:8px}
+  .dice{width:48px;height:48px;border-radius:16px;right:8px;top:8px}.dice .ic svg{width:32px;height:32px}
+  .galbar{gap:8px}
+  .card{padding:10px 24px;gap:6px;border-radius:28px;max-height:100%}
+  .big{font-size:min(13vh,60px)}
+  .rating{font-size:min(13vh,56px)}
+  .rating span:nth-child(2){transform:translateY(-6px) scale(.6)}
+  #doneCanvas{width:min(50vw,280px);height:min(16vh,90px)}
+  #loseCanvas{width:min(40vw,200px);height:min(22vh,110px)}
+  #doneSub{font-size:18px}
+  #loseTitle{font-size:24px!important}
+  .coinrow{font-size:24px}.coinrow .ic svg{width:30px;height:30px}
+  #endScore .pts{font-size:40px}#endScore .rec{font-size:18px}#endScore .bst{font-size:15px}
+  #toast{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 8px);transform:translate(0,-30px) scale(.6);padding:6px 16px 6px 6px;gap:8px}
+  #toast.on{transform:none}
+  #toast i{width:40px;height:40px;font-size:26px}#toast b{font-size:16px}#toast small{font-size:12px}
+  #banner{top:24%}
+  #banner .b1{font-size:min(17vh,90px)}
+  #banner .b2,#banner.intro .b2{font-size:min(9vh,40px)}
+  #hint{font-size:18px;top:64%}
+  #praise{font-size:min(15vh,84px);top:14%}
+  #pauseBtn{width:52px;height:52px;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 10px)}
+  .shoph{font-size:18px}
+  .scard{padding:10px 8px;gap:5px;border-radius:22px}
+  .sic{width:58px;height:58px}.sic svg{width:36px;height:36px}
+  .scard b{font-size:16px}
+  .buy{height:48px;font-size:22px;min-width:100px}
+  .buy svg{width:28px;height:28px}
+  #shopGrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  #trophyGrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .tro{padding:10px 8px;border-radius:20px}.tro i{width:56px;height:56px;font-size:32px}.tro b{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -1643,11 +1733,13 @@ function layoutMap(){
   const area=$('mapArea'); if(!area || !$('sMap').classList.contains('on')) return;
   const w=area.clientWidth, h=area.clientHeight, portrait=w<h*1.05;
   const n=10;
-  const ns=Math.round(clamp(portrait? Math.min(w*.2,h*.085) : Math.min(w*.085,h*.17),58,118));
+  let ns=Math.round(clamp(portrait? Math.min(w*.2,h*.085) : Math.min(w*.085,h*.17),58,118));
   const xs=[], ys=[];
+  const short=!portrait&&h<380, zg=short?.015:.06; if(short) ns=Math.round(clamp(h*.16,40,58));
+  const yB=Math.min(.78,(h-ns/2-66)/h-zg), yT=short? (ns/2+8)/h+zg : Math.max(.3,Math.min(yB-.3,(ns/2+12)/h+.06));
   for(let i=0;i<n;i++){
     if(portrait){ xs.push(i%2? .72:.28); ys.push(.95-i*(.9/(n-1))); }
-    else { const row=i<5?0:1, k=row? 4-(i-5) : i; xs.push(.1+k*.2); ys.push(row? .3+(k%2? .06:-.06) : .78+(k%2? -.06:.06)); }
+    else { const row=i<5?0:1, k=row? 4-(i-5) : i; xs.push(.1+k*.2); ys.push(row? yT+(k%2? zg:-zg) : yB+(k%2? -zg:zg)); }
   }
   const nodes=[...area.querySelectorAll('.node')], pts=[];
   nodes.forEach((n,i)=>{ const x=xs[i]*w, y=ys[i]*h; n.style.left=x+'px'; n.style.top=y+'px'; n.style.setProperty('--ns',ns+'px'); pts.push([x,y]); });
@@ -1733,6 +1825,16 @@ function joyEnd(){ joy.active=false; joy.id=null; joy.x=joy.y=0; const jb=$('joy
   const up=e=>{ if(e.pointerId===joy.id) joyEnd(); };
   zone.addEventListener('pointerup',up); zone.addEventListener('pointercancel',up); zone.addEventListener('lostpointercapture',up);
 })();
+
+/* ---------- v9: iOS — tapping fast never zooms, pinches or scrolls the game ---------- */
+(()=>{ const stop=e=>{ if(e.cancelable) e.preventDefault(); };
+  ['controls','joyZone'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('touchstart',stop,{passive:false}); });
+  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,stop,{passive:false}));
+  document.addEventListener('dblclick',stop,{passive:false});
+  document.addEventListener('touchmove',e=>{ if(e.touches.length>1 || G.mode==='play') stop(e); },{passive:false});
+  let last=0; document.addEventListener('touchend',e=>{ const now=e.timeStamp||Date.now();
+    if(now-last<350 && !(e.target.closest&&e.target.closest('button,input,a,.opt,.tab,.node,.sys,.buy'))) stop(e); last=now; },{passive:false});
+})();
 function syncControlLights(){ document.querySelectorAll('#controls [data-k]').forEach(el=>{ const k=el.dataset.k; el.classList.toggle('down',!!(keyHeld[k]||btnHeld[k])); }); }
 function layoutControls(){
   const r=clamp(U*8.5,34,58);
@@ -1781,7 +1883,7 @@ function loop(now){
 resize(); applyLang(); requestAnimationFrame(loop);
 if(document.fonts) document.fonts.ready.then(()=>{ if(designStep) renderDesigner(); });
 </script>
-<script src="net.js?v=1"></script>
+<script src="net.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="r3.js?v=7"></script>
 </body>

@@ -27,6 +27,7 @@ ICONS.enter='<path d="M10 7l5 5-5 5"/><path d="M15 12H3.5"/><path d="M14 4h5.5v1
 ICONS.share='<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/>';
 ICONS.del='<path d="M9 6h11v12H9l-6-6z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>';
 ICONS.ok='<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+document.querySelectorAll('i.ic[data-ic]').forEach(el=>{ if(!el.querySelector('svg *')) el.dataset.done=''; }); fillIcons();
 
 /* ---------- styles ---------- */
 const css=document.createElement('style'); css.textContent=`
@@ -35,8 +36,8 @@ const css=document.createElement('style'); css.textContent=`
 .credit{pointer-events:none}
 @media (max-height:780px){ #titleShip{width:min(44vw,30vh,280px);height:min(44vw,30vh,280px)} .coopbtn{margin-top:10px;height:66px} #sTitle .credit{display:none} }
 #sCoop{gap:16px;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px;justify-content:safe center;overflow-y:auto}
-#sCoop .maphead{padding-right:0;justify-content:center;position:relative}
-#sCoop .maphead .btn{position:absolute;left:0}
+#sCoop .maphead{padding-right:0;justify-content:center}
+@media (min-width:701px),(min-aspect-ratio:1/1){ #sCoop .maphead{position:relative;justify-content:center} #sCoop .maphead .btn{position:absolute;left:0} #sCoop .maphead .h1{flex:none;text-align:center} }
 .cview{display:none;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:720px}
 .cview.on{display:flex}
 .cchoices{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
@@ -72,6 +73,42 @@ body.inroom #sCoop.on ~ #coopPill, body.inroom.hidepill #coopPill{display:none}
 body.playing.rotate #rotHint{display:flex}
 body.coopGuest #doneCanvas,body.coopGuest #loseCanvas{height:min(20vh,150px)}
 @media (max-height:760px){ .cview{gap:10px} .digits b{width:clamp(48px,11vh,80px);height:clamp(58px,13vh,96px);font-size:clamp(34px,8vh,60px)} .slot{width:clamp(80px,17vh,130px);height:clamp(90px,19vh,140px)} #sCoop .btn{height:62px} .pad .btn{height:clamp(50px,10vh,80px)} }
+
+@media (max-height:500px) and (min-aspect-ratio:1/1){
+  #sCoop{gap:8px}
+  #sCoop .maphead{padding-right:0}
+  .cview{gap:8px}
+  .cchoices{gap:16px}
+  .cbig{width:min(28vw,210px);height:min(44vh,160px);border-radius:28px;gap:6px;font-size:22px}
+  .cbig .ic{width:44px;height:44px}
+  #cvJoin.on{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:30px;row-gap:6px}
+  #cvJoin>p{flex-basis:100%;margin:0;font-size:20px}
+  .digits{gap:8px}
+  .digits b{width:min(13vh,60px);height:min(17vh,74px);font-size:min(12vh,52px);border-radius:16px}
+  .pad{grid-template-columns:repeat(3,min(19vh,80px));gap:8px}
+  .pad .btn{height:min(13vh,58px);font-size:28px;border-radius:18px}
+  #cvRoom.on{display:grid;grid-template-columns:auto auto;column-gap:28px;row-gap:6px;justify-content:center;align-items:center;justify-items:center}
+  #cvRoom>p.sub{grid-column:1;grid-row:1;font-size:18px}
+  #cCode{grid-column:1;grid-row:2}
+  #cShare{grid-column:1;grid-row:3}
+  #cvRoom .cLeave{grid-column:1;grid-row:4}
+  #cSlots{grid-column:2;grid-row:1/3}
+  #cPick,#cWait{grid-column:2;grid-row:3}
+  #cPing{grid-column:2;grid-row:4}
+  .slots{gap:8px;flex-wrap:nowrap}
+  .slot{width:min(22vh,13vw);height:min(30vh,15vw);border-radius:20px}
+  .slot i{width:26px;height:26px;font-size:15px;bottom:4px}
+  .cwait{font-size:18px}
+  #sCoop .btn{height:52px}
+  #sCoop .cbig{height:min(44vh,160px)}
+  .coopWait .btn{height:48px}
+  #coopPill{height:46px;font-size:18px}
+  #rotHint{font-size:16px;padding:6px 14px}
+}
+@media (max-width:700px) and (max-aspect-ratio:1/1){ .slots{flex-wrap:nowrap;gap:8px} .slot{width:min(21vw,110px);height:min(26vw,130px)} }
+#sCoop .cbig{height:clamp(130px,30vw,230px)}
+@media (max-height:760px) and (max-aspect-ratio:1/1){ #sCoop .cbig{height:clamp(120px,32vw,200px)} }
+@media (max-height:500px) and (min-aspect-ratio:1/1){ #sCoop .cbig{height:min(44vh,160px)} }
 body.coopGuest .coopWait{display:flex}
 body.coopGuest #sDone .navrow, body.coopGuest #sLose .navrow, body.coopGuest #sPause [data-map]{display:none}
 `; document.head.appendChild(css);
